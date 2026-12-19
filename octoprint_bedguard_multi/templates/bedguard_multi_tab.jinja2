@@ -1,0 +1,75 @@
+<div id="bcm_tab">
+  <h4>Zone analysée</h4>
+  <p class="muted">
+    Clique pour placer les 4 coins (en faisant le tour), puis fais glisser un coin pour l'ajuster.
+    Plateau en position photo (Y=197) et vide.
+  </p>
+  <div style="position: relative; display: inline-block; max-width: 100%;">
+    <img id="bcm_apercu" style="max-width: 100%; display: block;" alt="Aperçu caméra"
+         data-bind="attr: { src: apercuUrl }, event: { load: redessiner }">
+    <canvas id="bcm_canvas" style="position: absolute; left: 0; top: 0; cursor: crosshair; touch-action: none;"></canvas>
+  </div>
+  <div style="margin: 8px 0;">
+    <button class="btn" data-bind="click: positionPhoto, enable: !occupe()" title="Tête à gauche, plateau en Y197"><i class="fa fa-crosshairs"></i> Position photo</button>
+    <button class="btn" data-bind="click: prendrePhoto, enable: !occupe()"><i class="fa fa-camera"></i> Nouvelle photo</button>
+    <button class="btn" data-bind="click: effacerZone"><i class="fa fa-eraser"></i> Effacer la zone</button>
+    <button class="btn btn-primary" data-bind="click: enregistrerZone, enable: zone().length >= 3"><i class="fa fa-save"></i> Enregistrer la zone</button>
+    <span data-bind="text: 'Points : ' + zone().length + ' / 4'"></span>
+  </div>
+
+  <hr>
+  <h4>Réglages</h4>
+  <form class="form-inline">
+    <label>Seuil (0-100)&nbsp;</label>
+    <input type="number" step="0.5" min="0" max="100" class="input-mini" data-bind="value: seuil">
+    &nbsp;&nbsp;
+    <label>En cas d'échec&nbsp;</label>
+    <select class="input-medium" data-bind="value: action">
+      <option value="pause">Pause</option>
+      <option value="cancel">Annuler</option>
+    </select>
+    &nbsp;
+    <button class="btn btn-primary" data-bind="click: enregistrerReglages"><i class="fa fa-save"></i> Enregistrer</button>
+  </form>
+
+  <hr>
+  <h4>Références (plateau vide)</h4>
+  <form class="form-inline">
+    <input type="text" class="input-medium" placeholder="nom, ex. eteinte" data-bind="value: nouveauNom">
+    <button class="btn btn-success" data-bind="click: ajouterReference, enable: !occupe()"><i class="fa fa-plus"></i> Ajouter la vue actuelle</button>
+  </form>
+  <div data-bind="foreach: references" style="margin-top: 8px;">
+    <div style="display: inline-block; margin: 0 10px 10px 0; text-align: center; vertical-align: top;">
+      <img style="width: 200px; display: block;" data-bind="attr: { src: $parent.imageUrl($data) }">
+      <span data-bind="text: $data"></span>
+      <button class="btn btn-mini btn-danger" data-bind="click: $parent.supprimerReference"><i class="fa fa-trash"></i></button>
+    </div>
+  </div>
+  <p class="muted" data-bind="visible: references().length === 0">Aucune référence pour l'instant.</p>
+
+  <hr>
+  <h4>Test</h4>
+  <button class="btn" data-bind="click: positionPhoto, enable: !occupe()" title="Tête à gauche, plateau en Y197"><i class="fa fa-crosshairs"></i> Position photo</button>
+  <button class="btn" data-bind="click: tester, enable: !occupe()"><i class="fa fa-flask"></i> Tester maintenant</button>
+  <span data-bind="visible: occupe"><i class="fa fa-spinner fa-spin"></i></span>
+  <div data-bind="visible: resultat" style="margin-top: 8px;">
+    <p data-bind="visible: resultat() && resultat().erreur" class="text-error">
+      Erreur : <span data-bind="text: resultat() ? resultat().erreur : ''"></span>
+    </p>
+    <div data-bind="visible: resultat() && !resultat().erreur">
+      <p>
+        <strong data-bind="text: resultat() && resultat().ok ? 'Plateau considéré VIDE' : 'Plateau considéré NON VIDE',
+                           css: { 'text-success': resultat() && resultat().ok, 'text-error': resultat() && !resultat().ok }"></strong>
+        (seuil <span data-bind="text: resultat() ? resultat().seuil : ''"></span>)
+      </p>
+      <table class="table table-condensed" style="width: auto;">
+        <thead><tr><th>Référence</th><th>Score</th><th title="forme générale de la zone">Global</th><th title="pire petit carré (petits objets)">Local</th></tr></thead>
+        <tbody data-bind="foreach: resultat() ? resultat().scores : []">
+          <tr><td data-bind="text: nom"></td><td><strong data-bind="text: score"></strong></td><td data-bind="text: $data.global_ !== undefined ? global_ : '-'"></td><td data-bind="text: $data.local !== undefined ? local : '-'"></td></tr>
+        </tbody>
+      </table>
+      <img style="width: 480px; max-width: 100%;" data-bind="attr: { src: testUrl }">
+      <p class="muted" style="font-size: 90%;">Vert : zone analysée. Rouge : endroit le plus différent de la référence la plus proche.</p>
+    </div>
+  </div>
+</div>

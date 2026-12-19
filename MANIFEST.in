@@ -1,0 +1,3 @@
+recursive-include octoprint_bedguard_multi/templates *
+recursive-include octoprint_bedguard_multi/static *
+include README.md
