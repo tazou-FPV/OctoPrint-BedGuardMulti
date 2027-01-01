@@ -1,0 +1,392 @@
+# French translation for OctoPrint-BedGuardMulti.
+# Same license as the plugin (AGPL-3.0-or-later).
+msgid ""
+msgstr ""
+"Project-Id-Version: OctoPrint-BedGuardMulti 3.2.0\n"
+"Report-Msgid-Bugs-To: https://github.com/tazou-FPV/OctoPrint-BedGuardMulti/issues\n"
+"POT-Creation-Date: 2027-01-01 18:44+0100\n"
+"PO-Revision-Date: 2027-01-01 18:33+0100\n"
+"Last-Translator: Tazou\n"
+"Language: fr\n"
+"Language-Team: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.16.0\n"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:42
+#, python-format
+msgid "today at %(time)s"
+msgstr "aujourd'hui à %(time)s"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:45
+#, python-format
+msgid "on %(date)s at %(time)s"
+msgstr "le %(date)s à %(time)s"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:52
+msgid "no reference saved"
+msgstr "aucune référence enregistrée"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:53
+msgid "the zone is empty or outside the image"
+msgstr "zone vide ou hors de l'image"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:54
+#, python-format
+msgid "unreadable photo from %(url)s"
+msgstr "photo illisible depuis %(url)s"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:61
+msgid "Head to the left, bed at Y197"
+msgstr "Tête à gauche, plateau en Y197"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:62
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:315
+msgid "Unavailable during a print"
+msgstr "Indisponible pendant une impression"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:65
+#, python-format
+msgid "Points: %(count)s / 4"
+msgstr "Points : %(count)s / 4"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:70
+msgid "Bed considered EMPTY"
+msgstr "Plateau considéré VIDE"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:71
+msgid "Bed considered NOT EMPTY"
+msgstr "Plateau considéré NON VIDE"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:76
+msgid ""
+"<strong>BedGuard Multi</strong> checks that the bed is empty at <code>@BEDGUARD</code>, before "
+"heating."
+msgstr ""
+"<strong>BedGuard Multi</strong> vérifie que le plateau est vide au <code>@BEDGUARD</code>, avant "
+"la chauffe."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:79
+msgid "No check recorded yet."
+msgstr "Aucun contrôle enregistré pour l'instant."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:80
+msgid "print check"
+msgstr "contrôle de l'impression"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:80
+msgid "manual test"
+msgstr "test manuel"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:83
+#, python-format
+msgid "Last check: <span class='text-error'>error</span> (%(error)s)"
+msgstr "Dernier contrôle : <span class='text-error'>erreur</span> (%(error)s)"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:86
+#, python-format
+msgid ""
+"Last check: <span class='text-success'>bed empty</span>, score <strong>%(score)s</strong> "
+"(threshold %(threshold)s, ref. “%(ref)s”)"
+msgstr ""
+"Dernier contrôle : <span class='text-success'>plateau vide</span>, score "
+"<strong>%(score)s</strong> (seuil %(threshold)s, réf. « %(ref)s »)"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:90
+#, python-format
+msgid ""
+"Last check: <span class='text-error'>bed NOT empty?</span>, score <strong>%(score)s</strong> "
+"(threshold %(threshold)s)"
+msgstr ""
+"Dernier contrôle : <span class='text-error'>plateau NON vide ?</span>, score "
+"<strong>%(score)s</strong> (seuil %(threshold)s)"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:94
+msgid "print cancelled"
+msgstr "impression annulée"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:94
+msgid "print paused"
+msgstr "impression mise en pause"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:104
+msgid "No monitoring during the print (PiNozCam is not installed). BedGuard only acts at the start."
+msgstr ""
+"Aucune surveillance pendant l'impression (PiNozCam n'est pas installé). BedGuard n'agit qu'au "
+"départ."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:106
+msgid "<strong>PiNozCam</strong> is installed but disabled: nothing is monitoring the print."
+msgstr "<strong>PiNozCam</strong> est installé mais désactivé : rien ne surveille l'impression."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:108
+msgid "Print paused. <strong>PiNozCam</strong> will resume monitoring when the print resumes."
+msgstr "Impression en pause. <strong>PiNozCam</strong> reprendra la surveillance à la reprise."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:109
+msgid "<strong>PiNozCam</strong> is monitoring the current print (AI on the camera)."
+msgstr "<strong>PiNozCam</strong> surveille l'impression en cours (IA sur la caméra)."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:110
+msgid "<strong>PiNozCam</strong> ready: it will monitor the next print (AI on the camera)."
+msgstr "<strong>PiNozCam</strong> prêt : il surveillera la prochaine impression (IA sur la caméra)."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:112
+msgid "on a defect: pause"
+msgstr "en cas de défaut : pause"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:113
+#, python-format
+msgid "on a defect: setting no. %(number)s"
+msgstr "en cas de défaut : réglage n°%(number)s"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:114
+#, python-format
+msgid "starts %(minutes)s min after the beginning"
+msgstr "démarre %(minutes)s min après le début"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:125
+#, python-format
+msgid "No phone alerts. Install %(link)s: a single Telegram bot for BedGuard, PiNozCam and pauses."
+msgstr ""
+"Pas d'alerte sur le téléphone. Installe %(link)s : un seul bot Telegram pour BedGuard, PiNozCam "
+"et les pauses."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:128
+msgid "<strong>BedGuard Notify</strong> is installed but disabled."
+msgstr "<strong>BedGuard Notify</strong> est installé mais désactivé."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:130
+msgid ""
+"<strong>BedGuard Notify</strong>: Telegram alerts active (photo + reason + buttons) for BedGuard,"
+" PiNozCam and pauses."
+msgstr ""
+"<strong>BedGuard Notify</strong> : alertes Telegram actives (photo + raison + boutons) pour "
+"BedGuard, PiNozCam et les pauses."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:133
+msgid ""
+"<strong>BedGuard Notify</strong>: bot saved, but your chat has not been detected yet. Send "
+"<code>/start</code> to the bot, then click “Détecter” in its settings."
+msgstr ""
+"<strong>BedGuard Notify</strong> : bot enregistré, mais ta conversation n'est pas encore "
+"détectée. Envoie <code>/start</code> au bot puis clique sur « Détecter » dans ses réglages."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:135
+msgid ""
+"<strong>BedGuard Notify</strong> installed but not configured: paste the bot token in its "
+"settings."
+msgstr ""
+"<strong>BedGuard Notify</strong> installé mais pas configuré : colle le token du bot dans ses "
+"réglages."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:276
+msgid "Action denied or server error."
+msgstr "Action refusée ou erreur serveur."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:286
+msgid "Zone saved."
+msgstr "Zone enregistrée."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:292
+msgid "Settings saved."
+msgstr "Réglages enregistrés."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:307
+#, python-format
+msgid "Delete reference “%(name)s”?"
+msgstr "Supprimer la référence « %(name)s » ?"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:320
+msgid "Bed moving to the photo position (Y197)…"
+msgstr "Plateau en route vers la position photo (Y197)…"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:325
+msgid "Could not send the commands: is the printer on and connected?"
+msgstr "Impossible d'envoyer les commandes : imprimante allumée et connectée ?"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:343
+msgid "BedGuard: error"
+msgstr "BedGuard : erreur"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:348
+msgid "The print was <strong>cancelled</strong> as a precaution."
+msgstr "L'impression a été <strong>annulée</strong> par sécurité."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:349
+msgid "The print was <strong>paused</strong> as a precaution."
+msgstr "L'impression a été mise en <strong>pause</strong> par sécurité."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:355
+msgid "BedGuard: bed empty"
+msgstr "BedGuard : plateau vide"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:358
+#, python-format
+msgid "Score <strong>%(score)s</strong> (threshold %(threshold)s) with reference “%(ref)s”."
+msgstr "Score <strong>%(score)s</strong> (seuil %(threshold)s) avec la référence « %(ref)s »."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:361
+msgid "BedGuard: bed NOT empty?"
+msgstr "BedGuard : plateau NON vide ?"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:364
+#, python-format
+msgid "Best score <strong>%(score)s</strong> &lt; threshold %(threshold)s."
+msgstr "Meilleur score <strong>%(score)s</strong> &lt; seuil %(threshold)s."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:368
+msgid "Print <strong>cancelled</strong>."
+msgstr "Impression <strong>annulée</strong>."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:369
+msgid "Print <strong>paused</strong>: check the bed, then Resume."
+msgstr "Impression en <strong>pause</strong> : vérifie le plateau puis Reprendre."
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:378
+msgid "Reference:"
+msgstr "Référence :"
+
+#: octoprint_bedguard_multi/static/js/bedguard_multi.js:380
+msgid "Tested view:"
+msgstr "Vue testée :"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:4
+msgid "Monitoring"
+msgstr "Surveillance"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:5
+msgid "Refresh"
+msgstr "Rafraîchir"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:9
+msgid "Before the print"
+msgstr "Avant l'impression"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:13
+msgid "During the print"
+msgstr "Pendant l'impression"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:17
+msgid "Phone alerts"
+msgstr "Alertes téléphone"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:23
+msgid "Checked zone"
+msgstr "Zone analysée"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:25
+msgid "Click to place the 4 corners (going around the zone), then drag a corner to adjust it."
+msgstr "Clique pour placer les 4 coins (en faisant le tour), puis fais glisser un coin pour l'ajuster."
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:26
+msgid "Bed in photo position (Y=197) and empty."
+msgstr "Plateau en position photo (Y=197) et vide."
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:29
+msgid "Camera preview"
+msgstr "Aperçu caméra"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:34
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:73
+msgid "Photo position"
+msgstr "Position photo"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:35
+msgid "New photo"
+msgstr "Nouvelle photo"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:36
+msgid "Clear zone"
+msgstr "Effacer la zone"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:37
+msgid "Save zone"
+msgstr "Enregistrer la zone"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:42
+msgid "Check settings"
+msgstr "Réglages"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:44
+msgid "Threshold (0-100)"
+msgstr "Seuil (0-100)"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:47
+msgid "If the check fails"
+msgstr "En cas d'échec"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:49
+msgid "Pause the print"
+msgstr "Pause"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:50
+msgid "Cancel the print"
+msgstr "Annuler"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:53
+msgid "Save settings"
+msgstr "Enregistrer"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:57
+msgid "References (empty bed)"
+msgstr "Références (plateau vide)"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:59
+msgid "name, e.g. light_off"
+msgstr "nom, ex. eteinte"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:60
+msgid "Add current view"
+msgstr "Ajouter la vue actuelle"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:69
+msgid "No reference yet."
+msgstr "Aucune référence pour l'instant."
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:72
+msgid "Bed test"
+msgstr "Test"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:74
+msgid "Test now"
+msgstr "Tester maintenant"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:78
+msgid "Error:"
+msgstr "Erreur :"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:84
+msgid "threshold"
+msgstr "seuil"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:87
+msgid "Reference"
+msgstr "Référence"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:87
+msgid "Score"
+msgstr "Score"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:87
+msgid "overall shape of the zone"
+msgstr "forme générale de la zone"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:87
+msgid "Global score"
+msgstr "Global"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:87
+msgid "worst small square (small objects)"
+msgstr "pire petit carré (petits objets)"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:87
+msgid "Local score"
+msgstr "Local"
+
+#: octoprint_bedguard_multi/templates/bedguard_multi_tab.jinja2:93
+msgid "Green: checked zone. Red: spot that differs most from the closest reference."
+msgstr "Vert : zone analysée. Rouge : endroit le plus différent de la référence la plus proche."
+

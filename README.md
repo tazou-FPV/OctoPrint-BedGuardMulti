@@ -6,7 +6,11 @@ An OctoPrint plugin that checks the print bed is **clear before every print, bef
 It compares a camera snapshot with one or more reference images of the empty bed and pauses (or cancels)
 the job if something is left on it: a forgotten part, a purge line, a tool…
 
-![BedGuard tab](docs/tab.png)
+| Bed clear → the print starts | Something left on the bed → the print is paused |
+|---|---|
+| ![Bed clear](docs/popup-ok.png) | ![Bed not clear](docs/popup-fail.png) |
+
+*Interface in English and French — [version française](#en-français).*
 
 ## Why another bed checker?
 
@@ -22,14 +26,12 @@ LED glowing when the nozzle is still hot…). BedGuard Multi was built to handle
 - **Clear feedback** — a pop-up on the right shows the score, the closest reference and the tested view with a
   **red box on the most different spot**.
 
-| Bed clear | Bed NOT clear |
-|---|---|
-| ![clear](docs/popup-ok.png) | ![not clear](docs/popup-fail.png) |
-
 ## Features
 
+![BedGuard tab: monitoring, zone, settings and references](docs/tab.png)
+
 - Zone editor: click 4 corners on the camera image, then drag any corner to fine-tune.
-- **Position photo** button: moves the head aside and the bed to the photo position (disabled while printing).
+- **Photo position** button: moves the head aside and the bed to the photo position (disabled while printing).
 - **Monitoring panel**: last bed check (score, time), whether PiNozCam is watching the print,
   and whether [BedGuard Notify](https://github.com/tazou-FPV/OctoPrint-BedGuardNotify) Telegram alerts are set up.
 - Unlimited named reference images, with thumbnails and delete buttons.
@@ -37,6 +39,7 @@ LED glowing when the nozzle is still hot…). BedGuard Multi was built to handle
 - `@BEDGUARD` command for the slicer start G-code — the job is held while the check runs, so **heating only
   starts once the bed is confirmed clear**.
 - Works fully locally (OpenCV), no cloud, no account.
+- Interface in **English and French**, following the OctoPrint language (*Settings → Appearance*).
 - Update notifications through OctoPrint's Software Update.
 
 ## Installation
@@ -54,13 +57,13 @@ On some Raspberry Pi OS images OpenCV also needs `sudo apt install libopenblas0`
 
 1. **Snapshot URL** — by default `http://127.0.0.1:8080/?action=snapshot` (first OctoPi camera).
 2. **Photo position** — choose a repeatable position: head out of the camera view, bed always at the same place.
-   Example for an Artillery Sidewinder X2: `G28 X`, `G28 Y`, `G1 Y197`. The **Position photo** button uses this
+   Example for an Artillery Sidewinder X2: `G28 X`, `G28 Y`, `G1 Y197`. The **Photo position** button uses this
    sequence (edit it in the JS if your printer differs).
-3. **Zone** — *Nouvelle photo*, then click the 4 corners of the area to watch. Keep the zone **inside the bed**,
+3. **Zone** — *New photo*, then click the 4 corners of the area to watch. Keep the zone **inside the bed**,
    a few millimetres away from shiny edges and from the hotend glow. Save.
 4. **References** — with the bed **completely empty**, add one reference per lighting situation
    (e.g. `light_off`, `light_on`, `hot_head`).
-5. **Threshold** — run *Tester maintenant* on an empty bed and with an object on it, in each lighting situation,
+5. **Threshold** — run *Test now* on an empty bed and with an object on it, in each lighting situation,
    then set the threshold half-way between the lowest "empty" score and the highest "object" score
    (70–80 is typical).
 
@@ -114,16 +117,23 @@ References and settings are migrated automatically on first start. The old `@BED
 la photo de la caméra à une ou plusieurs images de référence du plateau vide et met l'impression en pause
 (ou l'annule) s'il reste quelque chose : pièce oubliée, ligne de purge, outil…
 
+| Plateau vide → l'impression démarre | Objet oublié → l'impression est mise en pause |
+|---|---|
+| ![Plateau vide](docs/fr/popup-ok.png) | ![Plateau non vide](docs/fr/popup-fail.png) |
+
 - **Plusieurs références** (plafonnier allumé / éteint, tête chaude…) : le plateau est validé si l'une correspond.
 - **Score global** insensible aux changements de luminosité, **score local** qui repère les petits objets.
 - **Popup** avec le score, la référence la plus proche et la vue testée (cadre rouge sur l'endroit suspect).
 - Éditeur de zone à la souris, bouton **Position photo** (désactivé pendant une impression), seuil et action réglables.
 - Encart **Surveillance** : dernier contrôle du plateau, surveillance PiNozCam pendant l'impression, alertes Telegram (BedGuard Notify).
+- Interface en **français et en anglais**, selon la langue d'OctoPrint (*Réglages → Appearance*).
 - Tout fonctionne en local, sans cloud.
 
 Mise en place : ajoutez `@BEDGUARD` dans le G-code de démarrage du slicer, **avant la chauffe**, après avoir
 placé le plateau en position photo. Prenez une référence par situation d'éclairage (plateau bien vide), puis
 réglez le seuil entre le score le plus bas « vide » et le plus haut « avec objet ».
+
+![Onglet BedGuard : surveillance, zone, réglages et références](docs/fr/tab.png)
 
 ## Credits
 

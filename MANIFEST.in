@@ -1,3 +1,4 @@
 recursive-include octoprint_bedguard_multi/templates *
 recursive-include octoprint_bedguard_multi/static *
+recursive-include octoprint_bedguard_multi/translations *
 include README.md

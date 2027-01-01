@@ -26,32 +26,72 @@ $(function () {
         // ---------- encart « Surveillance » ----------
         var URL_NOTIFY = "https://github.com/tazou-FPV/OctoPrint-BedGuardNotify";
 
+        // langue de l'interface OctoPrint (Réglages > Appearance)
+        var LANGUE = String(LOCALE || "en").replace("_", "-");
+
+        var FRANCAIS = LANGUE.indexOf("fr") === 0;
+
+        function pourcent(valeur) {
+            return valeur + (FRANCAIS ? " %" : "%");
+        }
+
         function quand(ts) {
             var d = new Date(ts), maintenant = new Date();
-            var heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-            if (d.toDateString() === maintenant.toDateString()) return "aujourd'hui à " + heure;
-            return "le " + d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " à " + heure;
+            var heure = d.toLocaleTimeString(LANGUE, { hour: "2-digit", minute: "2-digit" });
+            if (d.toDateString() === maintenant.toDateString()) {
+                return babel.format(gettext("today at %(time)s"), { time: heure });
+            }
+            var jour = d.toLocaleDateString(LANGUE, { day: "2-digit", month: FRANCAIS ? "2-digit" : "short" });
+            return babel.format(gettext("on %(date)s at %(time)s"), { date: jour, time: heure });
         }
+
+        // erreurs connues du plugin : traduites d'après leur code ; les autres s'affichent telles quelles
+        self.texteErreur = function (r) {
+            if (!r || !r.erreur) return "";
+            switch (r.erreur_code) {
+                case "aucune_reference": return gettext("no reference saved");
+                case "zone": return gettext("the zone is empty or outside the image");
+                case "photo": return babel.format(gettext("unreadable photo from %(url)s"), r.erreur_params || {});
+                default: return r.erreur;
+            }
+        };
+
+        self.titrePosition = ko.pureComputed(function () {
+            return self.peutBouger()
+                ? gettext("Head to the left, bed at Y197")
+                : gettext("Unavailable during a print");
+        });
+        self.textePoints = ko.pureComputed(function () {
+            return babel.format(gettext("Points: %(count)s / 4"), { count: self.zone().length });
+        });
+        self.texteVerdict = ko.pureComputed(function () {
+            var r = self.resultat();
+            return r && r.ok
+                ? gettext("Bed considered EMPTY")
+                : gettext("Bed considered NOT EMPTY");
+        });
 
         self.texteAvant = ko.pureComputed(function () {
             var s = self.surveillance();
-            var t = "<strong>BedGuard Multi</strong> vérifie que le plateau est vide au <code>@BEDGUARD</code>, avant la chauffe.";
+            var t = gettext("<strong>BedGuard Multi</strong> checks that the bed is empty at <code>@BEDGUARD</code>, before heating.");
             if (!s) return t;
             var d = s.dernier;
-            if (!d) return t + "<br><span class='muted'>Aucun contrôle enregistré pour l'instant.</span>";
-            var origine = d.auto ? "contrôle de l'impression" : "test manuel";
+            if (!d) return t + "<br><span class='muted'>" + gettext("No check recorded yet.") + "</span>";
+            var origine = d.auto ? gettext("print check") : gettext("manual test");
             var ligne;
             if (d.erreur) {
-                ligne = "⚠️ Dernier contrôle : <span class='text-error'>erreur</span> (" + _.escape(d.erreur) + ")";
+                ligne = "⚠️ " + babel.format(gettext("Last check: <span class='text-error'>error</span> (%(error)s)"), { error: _.escape(self.texteErreur(d)) });
             } else if (d.ok) {
-                ligne = "✅ Dernier contrôle : <span class='text-success'>plateau vide</span>, score <strong>" + d.score +
-                    " %</strong> (seuil " + d.seuil + ", réf. « " + _.escape(d.ref) + " »)";
+                ligne = "✅ " + babel.format(
+                    gettext("Last check: <span class='text-success'>bed empty</span>, score <strong>%(score)s</strong> (threshold %(threshold)s, ref. “%(ref)s”)"),
+                    { score: pourcent(d.score), threshold: d.seuil, ref: _.escape(d.ref) });
             } else {
-                ligne = "❌ Dernier contrôle : <span class='text-error'>plateau NON vide ?</span>, score <strong>" + d.score +
-                    " %</strong> (seuil " + d.seuil + ")";
+                ligne = "❌ " + babel.format(
+                    gettext("Last check: <span class='text-error'>bed NOT empty?</span>, score <strong>%(score)s</strong> (threshold %(threshold)s)"),
+                    { score: pourcent(d.score), threshold: d.seuil });
             }
             if (d.auto && !d.ok) {
-                ligne += d.action === "cancel" ? " → impression annulée" : " → impression mise en pause";
+                ligne += " → " + (d.action === "cancel" ? gettext("print cancelled") : gettext("print paused"));
             }
             return t + "<br>" + ligne + "<br><span class='muted'>" + quand(d.horodatage) + " · " + origine + "</span>";
         });
@@ -61,16 +101,17 @@ $(function () {
             if (!s) return "…";
             var pz = s.pinozcam || {};
             if (!pz.installe) {
-                return "⚪ Aucune surveillance pendant l'impression (PiNozCam n'est pas installé). BedGuard n'agit qu'au départ.";
+                return "⚪ " + gettext("No monitoring during the print (PiNozCam is not installed). BedGuard only acts at the start.");
             }
-            if (!pz.actif) return "⚠️ <strong>PiNozCam</strong> est installé mais désactivé : rien ne surveille l'impression.";
+            if (!pz.actif) return "⚠️ " + gettext("<strong>PiNozCam</strong> is installed but disabled: nothing is monitoring the print.");
             var t;
-            if (s.pause) t = "⏸️ Impression en pause. <strong>PiNozCam</strong> reprendra la surveillance à la reprise.";
-            else if (s.impression) t = "🟢 <strong>PiNozCam</strong> surveille l'impression en cours (IA sur la caméra).";
-            else t = "<strong>PiNozCam</strong> prêt : il surveillera la prochaine impression (IA sur la caméra).";
+            if (s.pause) t = "⏸️ " + gettext("Print paused. <strong>PiNozCam</strong> will resume monitoring when the print resumes.");
+            else if (s.impression) t = "🟢 " + gettext("<strong>PiNozCam</strong> is monitoring the current print (AI on the camera).");
+            else t = gettext("<strong>PiNozCam</strong> ready: it will monitor the next print (AI on the camera).");
             var details = [];
-            if (pz.action) details.push("en cas de défaut : " + _.escape(pz.action));
-            if (pz.delai_min) details.push("démarre " + pz.delai_min + " min après le début");
+            if (pz.action_num === 1) details.push(gettext("on a defect: pause"));
+            else if (pz.action_num !== undefined) details.push(babel.format(gettext("on a defect: setting no. %(number)s"), { number: _.escape(pz.action_num) }));
+            if (pz.delai_min) details.push(babel.format(gettext("starts %(minutes)s min after the beginning"), { minutes: pz.delai_min }));
             if (details.length) t += "<br><span class='muted'>" + details.join(" · ") + "</span>";
             return t;
         });
@@ -80,18 +121,18 @@ $(function () {
             if (!s) return "…";
             var nt = s.notify || {};
             if (!nt.installe) {
-                return "⚪ Pas d'alerte sur le téléphone. Installe <a href='" + URL_NOTIFY +
-                    "' target='_blank' rel='noopener'>BedGuard Notify</a> : un seul bot Telegram pour BedGuard, PiNozCam et les pauses.";
+                return "⚪ " + babel.format(
+                    gettext("No phone alerts. Install %(link)s: a single Telegram bot for BedGuard, PiNozCam and pauses."),
+                    { link: "<a href='" + URL_NOTIFY + "' target='_blank' rel='noopener'>BedGuard Notify</a>" });
             }
-            if (!nt.actif) return "⚠️ <strong>BedGuard Notify</strong> est installé mais désactivé.";
+            if (!nt.actif) return "⚠️ " + gettext("<strong>BedGuard Notify</strong> is installed but disabled.");
             if (nt.token && nt.chat) {
-                return "✅ <strong>BedGuard Notify</strong> : alertes Telegram actives (photo + raison + boutons) pour BedGuard, PiNozCam et les pauses.";
+                return "✅ " + gettext("<strong>BedGuard Notify</strong>: Telegram alerts active (photo + reason + buttons) for BedGuard, PiNozCam and pauses.");
             }
             if (nt.token) {
-                return "⚠️ <strong>BedGuard Notify</strong> : bot enregistré, mais ta conversation n'est pas encore détectée. " +
-                    "Envoie <code>/start</code> au bot puis clique sur « Détecter » dans ses réglages.";
+                return "⚠️ " + gettext("<strong>BedGuard Notify</strong>: bot saved, but your chat has not been detected yet. Send <code>/start</code> to the bot, then click “Détecter” in its settings.");
             }
-            return "⚠️ <strong>BedGuard Notify</strong> installé mais pas configuré : colle le token du bot dans ses réglages.";
+            return "⚠️ " + gettext("<strong>BedGuard Notify</strong> installed but not configured: paste the bot token in its settings.");
         });
 
         self.chargerSurveillance = function () {
@@ -228,11 +269,11 @@ $(function () {
                 .always(function () { self.occupe(false); })
                 .done(function (r) {
                     if (r && r.ok === false && r.erreur) {
-                        new PNotify({ title: "BedGuard", text: r.erreur, type: "error" });
+                        new PNotify({ title: "BedGuard", text: _.escape(self.texteErreur(r)), type: "error" });
                     }
                 })
                 .fail(function () {
-                    new PNotify({ title: "BedGuard", text: "Action refusée ou erreur serveur.", type: "error" });
+                    new PNotify({ title: "BedGuard", text: gettext("Action denied or server error."), type: "error" });
                 });
         };
 
@@ -242,13 +283,13 @@ $(function () {
 
         self.enregistrerZone = function () {
             self.commande("save", { zone: self.zone() }).done(function () {
-                new PNotify({ title: "BedGuard", text: "Zone enregistrée.", type: "success" });
+                new PNotify({ title: "BedGuard", text: gettext("Zone saved."), type: "success" });
             });
         };
 
         self.enregistrerReglages = function () {
             self.commande("save", { seuil: parseFloat(self.seuil()), action: self.action() }).done(function () {
-                new PNotify({ title: "BedGuard", text: "Réglages enregistrés.", type: "success" });
+                new PNotify({ title: "BedGuard", text: gettext("Settings saved."), type: "success" });
             });
         };
 
@@ -263,7 +304,7 @@ $(function () {
         };
 
         self.supprimerReference = function (nom) {
-            if (!confirm("Supprimer la référence « " + nom + " » ?")) return;
+            if (!confirm(babel.format(gettext("Delete reference “%(name)s”?"), { name: nom }))) return;
             self.commande("delete_ref", { name: nom }).done(function () { self.charger(); });
         };
 
@@ -271,17 +312,17 @@ $(function () {
         var POSITION_PHOTO = ["G90", "G91", "G1 Z5 F600", "G90", "G28 X", "G28 Y", "G1 Y197 F3000", "M400"];
         self.positionPhoto = function () {
             if (!self.peutBouger()) {
-                new PNotify({ title: "BedGuard", text: "Indisponible pendant une impression.", type: "error" });
+                new PNotify({ title: "BedGuard", text: gettext("Unavailable during a print"), type: "error" });
                 return;
             }
             OctoPrint.control.sendGcode(POSITION_PHOTO)
                 .done(function () {
-                    new PNotify({ title: "BedGuard", text: "Plateau en route vers la position photo (Y197)…", type: "info", delay: 4000 });
+                    new PNotify({ title: "BedGuard", text: gettext("Bed moving to the photo position (Y197)…"), type: "info", delay: 4000 });
                     // laisse le temps aux mouvements, puis rafraîchit l'aperçu
                     setTimeout(function () { self.prendrePhoto(); }, 8000);
                 })
                 .fail(function () {
-                    new PNotify({ title: "BedGuard", text: "Impossible d'envoyer les commandes : imprimante allumée et connectée ?", type: "error" });
+                    new PNotify({ title: "BedGuard", text: gettext("Could not send the commands: is the printer on and connected?"), type: "error" });
                 });
         };
 
@@ -299,41 +340,44 @@ $(function () {
             var titre, type, texte = "";
 
             if (data.erreur) {
-                titre = "BedGuard : erreur";
+                titre = gettext("BedGuard: error");
                 type = "error";
-                texte = "<p>" + _.escape(data.erreur) + "</p>";
+                texte = "<p>" + _.escape(self.texteErreur(data)) + "</p>";
                 if (data.agir) {
-                    texte += "<p>L'impression a été mise " +
-                        (data.action === "cancel" ? "<strong>annulée</strong>" : "en <strong>pause</strong>") +
-                        " par sécurité.</p>";
+                    texte += "<p>" + (data.action === "cancel"
+                        ? gettext("The print was <strong>cancelled</strong> as a precaution.")
+                        : gettext("The print was <strong>paused</strong> as a precaution.")) + "</p>";
                 }
             } else {
                 var meilleur = _.max(data.scores || [], function (s) { return s.score; });
                 var score = meilleur && meilleur.score !== undefined ? meilleur.score : 0;
                 if (data.ok) {
-                    titre = "BedGuard : plateau vide";
+                    titre = gettext("BedGuard: bed empty");
                     type = "success";
-                    texte = "<p>Score <strong>" + score + " %</strong> (seuil " + data.seuil +
-                        ") avec la référence « " + _.escape(data.meilleur) + " ».</p>";
+                    texte = "<p>" + babel.format(
+                        gettext("Score <strong>%(score)s</strong> (threshold %(threshold)s) with reference “%(ref)s”."),
+                        { score: pourcent(score), threshold: data.seuil, ref: _.escape(data.meilleur) }) + "</p>";
                 } else {
-                    titre = "BedGuard : plateau NON vide ?";
+                    titre = gettext("BedGuard: bed NOT empty?");
                     type = "error";
-                    texte = "<p>Meilleur score <strong>" + score + " %</strong> &lt; seuil " + data.seuil + ".</p>";
+                    texte = "<p>" + babel.format(
+                        gettext("Best score <strong>%(score)s</strong> &lt; threshold %(threshold)s."),
+                        { score: pourcent(score), threshold: data.seuil }) + "</p>";
                     if (data.agir) {
-                        texte += data.action === "cancel"
-                            ? "<p>Impression <strong>annulée</strong>.</p>"
-                            : "<p>Impression en <strong>pause</strong> : vérifie le plateau puis Reprendre.</p>";
+                        texte += "<p>" + (data.action === "cancel"
+                            ? gettext("Print <strong>cancelled</strong>.")
+                            : gettext("Print <strong>paused</strong>: check the bed, then Resume.")) + "</p>";
                     }
                 }
                 if ((data.scores || []).length > 1) {
                     texte += "<p style='font-size: 90%;'>" + _.map(data.scores, function (s) {
-                        return _.escape(s.nom) + " : " + s.score;
+                        return _.escape(s.nom) + (FRANCAIS ? " : " : ": ") + s.score;
                     }).join(" · ") + "</p>";
                 }
                 if (data.meilleur) {
-                    texte += "<p>Référence :</p><img style='width: 100%;' src='" + self.imageUrl(data.meilleur, ts) + "'>";
+                    texte += "<p>" + gettext("Reference:") + "</p><img style='width: 100%;' src='" + self.imageUrl(data.meilleur, ts) + "'>";
                 }
-                texte += "<p style='margin-top: 6px;'>Vue testée :</p><img style='width: 100%;' src='" + self.imageUrl("dernier_test", ts) + "'>";
+                texte += "<p style='margin-top: 6px;'>" + gettext("Tested view:") + "</p><img style='width: 100%;' src='" + self.imageUrl("dernier_test", ts) + "'>";
             }
 
             new PNotify({

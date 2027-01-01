@@ -1,63 +1,63 @@
 <div id="bcm_tab">
   <div style="margin-bottom: 15px; padding: 8px 12px; border: 1px solid rgba(128,128,128,0.35); border-radius: 6px; background: transparent;">
     <h4 style="margin-top: 0;">
-      Surveillance
-      <button class="btn btn-mini pull-right" data-bind="click: chargerSurveillance" title="Rafraîchir"><i class="fa fa-refresh"></i></button>
+      {{ _('Monitoring') }}
+      <button class="btn btn-mini pull-right" data-bind="click: chargerSurveillance" title="{{ _('Refresh') }}"><i class="fa fa-refresh"></i></button>
     </h4>
     <table class="table table-condensed" style="margin-bottom: 0; background: transparent;">
       <tr>
-        <td style="width: 150px;"><strong>Avant l'impression</strong></td>
+        <td style="width: 150px;"><strong>{{ _('Before the print') }}</strong></td>
         <td data-bind="html: texteAvant"></td>
       </tr>
       <tr>
-        <td><strong>Pendant l'impression</strong></td>
+        <td><strong>{{ _('During the print') }}</strong></td>
         <td data-bind="html: textePendant"></td>
       </tr>
       <tr>
-        <td><strong>Alertes téléphone</strong></td>
+        <td><strong>{{ _('Phone alerts') }}</strong></td>
         <td data-bind="html: texteAlertes"></td>
       </tr>
     </table>
   </div>
 
-  <h4>Zone analysée</h4>
+  <h4>{{ _('Checked zone') }}</h4>
   <p class="muted">
-    Clique pour placer les 4 coins (en faisant le tour), puis fais glisser un coin pour l'ajuster.
-    Plateau en position photo (Y=197) et vide.
+    {{ _('Click to place the 4 corners (going around the zone), then drag a corner to adjust it.') }}
+    {{ _('Bed in photo position (Y=197) and empty.') }}
   </p>
   <div style="position: relative; display: inline-block; max-width: 100%;">
-    <img id="bcm_apercu" style="max-width: 100%; display: block;" alt="Aperçu caméra"
+    <img id="bcm_apercu" style="max-width: 100%; display: block;" alt="{{ _('Camera preview') }}"
          data-bind="attr: { src: apercuUrl }, event: { load: redessiner }">
     <canvas id="bcm_canvas" style="position: absolute; left: 0; top: 0; cursor: crosshair; touch-action: none;"></canvas>
   </div>
   <div style="margin: 8px 0;">
-    <button class="btn" data-bind="click: positionPhoto, enable: peutBouger, attr: { title: peutBouger() ? 'Tête à gauche, plateau en Y197' : 'Indisponible pendant une impression' }"><i class="fa fa-crosshairs"></i> Position photo</button>
-    <button class="btn" data-bind="click: prendrePhoto, enable: !occupe()"><i class="fa fa-camera"></i> Nouvelle photo</button>
-    <button class="btn" data-bind="click: effacerZone"><i class="fa fa-eraser"></i> Effacer la zone</button>
-    <button class="btn btn-primary" data-bind="click: enregistrerZone, enable: zone().length >= 3"><i class="fa fa-save"></i> Enregistrer la zone</button>
-    <span data-bind="text: 'Points : ' + zone().length + ' / 4'"></span>
+    <button class="btn" data-bind="click: positionPhoto, enable: peutBouger, attr: { title: titrePosition }"><i class="fa fa-crosshairs"></i> {{ _('Photo position') }}</button>
+    <button class="btn" data-bind="click: prendrePhoto, enable: !occupe()"><i class="fa fa-camera"></i> {{ _('New photo') }}</button>
+    <button class="btn" data-bind="click: effacerZone"><i class="fa fa-eraser"></i> {{ _('Clear zone') }}</button>
+    <button class="btn btn-primary" data-bind="click: enregistrerZone, enable: zone().length >= 3"><i class="fa fa-save"></i> {{ _('Save zone') }}</button>
+    <span data-bind="text: textePoints"></span>
   </div>
 
   <hr>
-  <h4>Réglages</h4>
+  <h4>{{ _('Check settings') }}</h4>
   <form class="form-inline">
-    <label>Seuil (0-100)&nbsp;</label>
+    <label>{{ _('Threshold (0-100)') }}&nbsp;</label>
     <input type="number" step="0.5" min="0" max="100" class="input-mini" data-bind="value: seuil">
     &nbsp;&nbsp;
-    <label>En cas d'échec&nbsp;</label>
+    <label>{{ _('If the check fails') }}&nbsp;</label>
     <select class="input-medium" data-bind="value: action">
-      <option value="pause">Pause</option>
-      <option value="cancel">Annuler</option>
+      <option value="pause">{{ _('Pause the print') }}</option>
+      <option value="cancel">{{ _('Cancel the print') }}</option>
     </select>
     &nbsp;
-    <button class="btn btn-primary" data-bind="click: enregistrerReglages"><i class="fa fa-save"></i> Enregistrer</button>
+    <button class="btn btn-primary" data-bind="click: enregistrerReglages"><i class="fa fa-save"></i> {{ _('Save settings') }}</button>
   </form>
 
   <hr>
-  <h4>Références (plateau vide)</h4>
+  <h4>{{ _('References (empty bed)') }}</h4>
   <form class="form-inline">
-    <input type="text" class="input-medium" placeholder="nom, ex. eteinte" data-bind="value: nouveauNom">
-    <button class="btn btn-success" data-bind="click: ajouterReference, enable: !occupe()"><i class="fa fa-plus"></i> Ajouter la vue actuelle</button>
+    <input type="text" class="input-medium" placeholder="{{ _('name, e.g. light_off') }}" data-bind="value: nouveauNom">
+    <button class="btn btn-success" data-bind="click: ajouterReference, enable: !occupe()"><i class="fa fa-plus"></i> {{ _('Add current view') }}</button>
   </form>
   <div data-bind="foreach: references" style="margin-top: 8px;">
     <div style="display: inline-block; margin: 0 10px 10px 0; text-align: center; vertical-align: top;">
@@ -66,31 +66,31 @@
       <button class="btn btn-mini btn-danger" data-bind="click: $parent.supprimerReference"><i class="fa fa-trash"></i></button>
     </div>
   </div>
-  <p class="muted" data-bind="visible: references().length === 0">Aucune référence pour l'instant.</p>
+  <p class="muted" data-bind="visible: references().length === 0">{{ _('No reference yet.') }}</p>
 
   <hr>
-  <h4>Test</h4>
-  <button class="btn" data-bind="click: positionPhoto, enable: peutBouger, attr: { title: peutBouger() ? 'Tête à gauche, plateau en Y197' : 'Indisponible pendant une impression' }"><i class="fa fa-crosshairs"></i> Position photo</button>
-  <button class="btn" data-bind="click: tester, enable: !occupe()"><i class="fa fa-flask"></i> Tester maintenant</button>
+  <h4>{{ _('Bed test') }}</h4>
+  <button class="btn" data-bind="click: positionPhoto, enable: peutBouger, attr: { title: titrePosition }"><i class="fa fa-crosshairs"></i> {{ _('Photo position') }}</button>
+  <button class="btn" data-bind="click: tester, enable: !occupe()"><i class="fa fa-flask"></i> {{ _('Test now') }}</button>
   <span data-bind="visible: occupe"><i class="fa fa-spinner fa-spin"></i></span>
   <div data-bind="visible: resultat" style="margin-top: 8px;">
     <p data-bind="visible: resultat() && resultat().erreur" class="text-error">
-      Erreur : <span data-bind="text: resultat() ? resultat().erreur : ''"></span>
+      {{ _('Error:') }} <span data-bind="text: texteErreur(resultat())"></span>
     </p>
     <div data-bind="visible: resultat() && !resultat().erreur">
       <p>
-        <strong data-bind="text: resultat() && resultat().ok ? 'Plateau considéré VIDE' : 'Plateau considéré NON VIDE',
+        <strong data-bind="text: texteVerdict,
                            css: { 'text-success': resultat() && resultat().ok, 'text-error': resultat() && !resultat().ok }"></strong>
-        (seuil <span data-bind="text: resultat() ? resultat().seuil : ''"></span>)
+        ({{ _('threshold') }} <span data-bind="text: resultat() ? resultat().seuil : ''"></span>)
       </p>
       <table class="table table-condensed" style="width: auto;">
-        <thead><tr><th>Référence</th><th>Score</th><th title="forme générale de la zone">Global</th><th title="pire petit carré (petits objets)">Local</th></tr></thead>
+        <thead><tr><th>{{ _('Reference') }}</th><th>{{ _('Score') }}</th><th title="{{ _('overall shape of the zone') }}">{{ _('Global score') }}</th><th title="{{ _('worst small square (small objects)') }}">{{ _('Local score') }}</th></tr></thead>
         <tbody data-bind="foreach: resultat() ? resultat().scores : []">
           <tr><td data-bind="text: nom"></td><td><strong data-bind="text: score"></strong></td><td data-bind="text: $data.global_ !== undefined ? global_ : '-'"></td><td data-bind="text: $data.local !== undefined ? local : '-'"></td></tr>
         </tbody>
       </table>
       <img style="width: 480px; max-width: 100%;" data-bind="attr: { src: testUrl }">
-      <p class="muted" style="font-size: 90%;">Vert : zone analysée. Rouge : endroit le plus différent de la référence la plus proche.</p>
+      <p class="muted" style="font-size: 90%;">{{ _('Green: checked zone. Red: spot that differs most from the closest reference.') }}</p>
     </div>
   </div>
 </div>

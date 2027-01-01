@@ -29,6 +29,23 @@ from octoprint.access.permissions import Permissions
 # Comparaison d'images
 # ---------------------------------------------------------------------------
 
+class ErreurBedGuard(Exception):
+    """Erreur du plugin : texte pour le journal + code traduit par l'interface (JS)."""
+
+    def __init__(self, texte, code, **params):
+        super().__init__(texte)
+        self.code = code
+        self.params = params
+
+
+def details_erreur(erreur):
+    """Champs décrivant une erreur ; sans code, l'interface affiche le texte brut."""
+    d = dict(erreur=str(erreur))
+    if isinstance(erreur, ErreurBedGuard):
+        d.update(erreur_code=erreur.code, erreur_params=erreur.params)
+    return d
+
+
 def _cv():
     import cv2
     import numpy as np
@@ -100,7 +117,7 @@ def score_similarite(image_ref, image_test, zone, flou=5, details=False):
         image_test = cv2.resize(image_test, (image_ref.shape[1], image_ref.shape[0]))
     masque = masque_zone(image_ref.shape, zone)
     if not masque.any():
-        raise ValueError("zone vide ou hors de l'image")
+        raise ErreurBedGuard("zone vide ou hors de l'image", "zone")
     a = preparer(image_ref, masque, flou)
     b = preparer(image_test, masque, flou)
     s_global = max(0.0, float(np.mean(a * b))) * 100.0
@@ -203,7 +220,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
             donnees = np.frombuffer(reponse.read(), dtype=np.uint8)
         image = cv2.imdecode(donnees, cv2.IMREAD_COLOR)
         if image is None:
-            raise RuntimeError("photo illisible depuis " + url)
+            raise ErreurBedGuard("photo illisible depuis " + url, "photo", url=url)
         return image
 
     def _analyser(self):
@@ -269,7 +286,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
                 self._ecrire("aucune référence ! Ajoute-en une depuis l'onglet BedGuard.")
                 if agir:
                     self._agir()
-                return dict(erreur="aucune référence enregistrée")
+                return details_erreur(ErreurBedGuard("aucune référence enregistrée", "aucune_reference"))
             scores = self._analyser()
             meilleur = max(scores, key=lambda s: s["score"])
             detail = ", ".join("%s=%.1f" % (s["nom"], s["score"]) for s in scores)
@@ -288,7 +305,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
             self._ecrire("ERREUR : %s" % erreur)
             if agir:
                 self._agir()
-            return dict(erreur=str(erreur))
+            return details_erreur(erreur)
 
     # -- encart « Surveillance » ----------------------------------------------
 
@@ -299,7 +316,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
         """Garde le résultat du dernier contrôle (affiché dans l'encart Surveillance)."""
         try:
             if resultat.get("erreur"):
-                d = dict(erreur=resultat["erreur"], ok=False)
+                d = dict(resultat, ok=False)
             else:
                 meilleur = max(resultat["scores"], key=lambda s: s["score"])
                 d = dict(ok=bool(resultat["ok"]), score=meilleur["score"],
@@ -347,6 +364,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
             action = reglages.get("action")
             if action is not None:
                 pz["action"] = {1: "pause"}.get(action, "réglage n°%s" % action)
+                pz["action_num"] = action    # libellé traduit dans l'interface
             delai = reglages.get("aiStartDelay")
             if delai:
                 try:
@@ -433,7 +451,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
                 return flask.jsonify(ok=True)
         except Exception as erreur:
             self._logger.exception("BedGuard Multi : erreur API")
-            return flask.jsonify(ok=False, erreur=str(erreur))
+            return flask.jsonify(ok=False, **details_erreur(erreur))
 
     # -- images (références, aperçu, dernier test) ---------------------------
 
@@ -510,7 +528,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
 
 
 __plugin_name__ = "BedGuard Multi"
-__plugin_version__ = "3.1.1"
+__plugin_version__ = "3.2.0"
 __plugin_author__ = "Tazou"
 __plugin_url__ = "https://github.com/tazou-FPV/OctoPrint-BedGuardMulti"
 __plugin_license__ = "AGPL-3.0-or-later"
