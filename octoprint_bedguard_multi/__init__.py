@@ -510,7 +510,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
 
 
 __plugin_name__ = "BedGuard Multi"
-__plugin_version__ = "3.1.0"
+__plugin_version__ = "3.1.1"
 __plugin_author__ = "Tazou"
 __plugin_url__ = "https://github.com/tazou-FPV/OctoPrint-BedGuardMulti"
 __plugin_license__ = "AGPL-3.0-or-later"

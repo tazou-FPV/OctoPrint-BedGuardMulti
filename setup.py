@@ -3,7 +3,7 @@ from setuptools import setup
 
 setup(
     name="OctoPrint-BedGuardMulti",
-    version="3.1.0",
+    version="3.1.1",
     description="Your bed's sentinel: checks the bed is clear before each print "
                 "(multiple reference images, light tolerant, small-object detection).",
     long_description=open("README.md", encoding="utf-8").read(),
