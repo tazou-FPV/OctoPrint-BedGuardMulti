@@ -1,4 +1,25 @@
 <div id="bcm_tab">
+  <div class="well well-small" style="margin-bottom: 15px;">
+    <h4 style="margin-top: 0;">
+      Surveillance
+      <button class="btn btn-mini pull-right" data-bind="click: chargerSurveillance" title="Rafraîchir"><i class="fa fa-refresh"></i></button>
+    </h4>
+    <table class="table table-condensed" style="margin-bottom: 0; background: transparent;">
+      <tr>
+        <td style="width: 150px;"><strong>Avant l'impression</strong></td>
+        <td data-bind="html: texteAvant"></td>
+      </tr>
+      <tr>
+        <td><strong>Pendant l'impression</strong></td>
+        <td data-bind="html: textePendant"></td>
+      </tr>
+      <tr>
+        <td><strong>Alertes téléphone</strong></td>
+        <td data-bind="html: texteAlertes"></td>
+      </tr>
+    </table>
+  </div>
+
   <h4>Zone analysée</h4>
   <p class="muted">
     Clique pour placer les 4 coins (en faisant le tour), puis fais glisser un coin pour l'ajuster.
@@ -10,7 +31,7 @@
     <canvas id="bcm_canvas" style="position: absolute; left: 0; top: 0; cursor: crosshair; touch-action: none;"></canvas>
   </div>
   <div style="margin: 8px 0;">
-    <button class="btn" data-bind="click: positionPhoto, enable: !occupe()" title="Tête à gauche, plateau en Y197"><i class="fa fa-crosshairs"></i> Position photo</button>
+    <button class="btn" data-bind="click: positionPhoto, enable: peutBouger, attr: { title: peutBouger() ? 'Tête à gauche, plateau en Y197' : 'Indisponible pendant une impression' }"><i class="fa fa-crosshairs"></i> Position photo</button>
     <button class="btn" data-bind="click: prendrePhoto, enable: !occupe()"><i class="fa fa-camera"></i> Nouvelle photo</button>
     <button class="btn" data-bind="click: effacerZone"><i class="fa fa-eraser"></i> Effacer la zone</button>
     <button class="btn btn-primary" data-bind="click: enregistrerZone, enable: zone().length >= 3"><i class="fa fa-save"></i> Enregistrer la zone</button>
@@ -49,7 +70,7 @@
 
   <hr>
   <h4>Test</h4>
-  <button class="btn" data-bind="click: positionPhoto, enable: !occupe()" title="Tête à gauche, plateau en Y197"><i class="fa fa-crosshairs"></i> Position photo</button>
+  <button class="btn" data-bind="click: positionPhoto, enable: peutBouger, attr: { title: peutBouger() ? 'Tête à gauche, plateau en Y197' : 'Indisponible pendant une impression' }"><i class="fa fa-crosshairs"></i> Position photo</button>
   <button class="btn" data-bind="click: tester, enable: !occupe()"><i class="fa fa-flask"></i> Tester maintenant</button>
   <span data-bind="visible: occupe"><i class="fa fa-spinner fa-spin"></i></span>
   <div data-bind="visible: resultat" style="margin-top: 8px;">

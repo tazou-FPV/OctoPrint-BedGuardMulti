@@ -13,6 +13,92 @@ $(function () {
         self.occupe = ko.observable(false);
         self.horodatage = ko.observable(Date.now());
         self.horodatageTest = ko.observable(Date.now());
+        self.etatImprimante = parameters[0];
+        self.surveillance = ko.observable(null);
+
+        // « Position photo » bouge l'imprimante : interdit pendant une impression (ou une pause)
+        self.peutBouger = ko.pureComputed(function () {
+            var ps = self.etatImprimante;
+            var occupee = ps && (ps.isPrinting() || ps.isPaused());
+            return !self.occupe() && !occupee;
+        });
+
+        // ---------- encart « Surveillance » ----------
+        var URL_NOTIFY = "https://github.com/tazou-FPV/OctoPrint-BedGuardNotify";
+
+        function quand(ts) {
+            var d = new Date(ts), maintenant = new Date();
+            var heure = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+            if (d.toDateString() === maintenant.toDateString()) return "aujourd'hui à " + heure;
+            return "le " + d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " à " + heure;
+        }
+
+        self.texteAvant = ko.pureComputed(function () {
+            var s = self.surveillance();
+            var t = "<strong>BedGuard Multi</strong> vérifie que le plateau est vide au <code>@BEDGUARD</code>, avant la chauffe.";
+            if (!s) return t;
+            var d = s.dernier;
+            if (!d) return t + "<br><span class='muted'>Aucun contrôle enregistré pour l'instant.</span>";
+            var origine = d.auto ? "contrôle de l'impression" : "test manuel";
+            var ligne;
+            if (d.erreur) {
+                ligne = "⚠️ Dernier contrôle : <span class='text-error'>erreur</span> (" + _.escape(d.erreur) + ")";
+            } else if (d.ok) {
+                ligne = "✅ Dernier contrôle : <span class='text-success'>plateau vide</span>, score <strong>" + d.score +
+                    " %</strong> (seuil " + d.seuil + ", réf. « " + _.escape(d.ref) + " »)";
+            } else {
+                ligne = "❌ Dernier contrôle : <span class='text-error'>plateau NON vide ?</span>, score <strong>" + d.score +
+                    " %</strong> (seuil " + d.seuil + ")";
+            }
+            if (d.auto && !d.ok) {
+                ligne += d.action === "cancel" ? " → impression annulée" : " → impression mise en pause";
+            }
+            return t + "<br>" + ligne + "<br><span class='muted'>" + quand(d.horodatage) + " · " + origine + "</span>";
+        });
+
+        self.textePendant = ko.pureComputed(function () {
+            var s = self.surveillance();
+            if (!s) return "…";
+            var pz = s.pinozcam || {};
+            if (!pz.installe) {
+                return "⚪ Aucune surveillance pendant l'impression (PiNozCam n'est pas installé). BedGuard n'agit qu'au départ.";
+            }
+            if (!pz.actif) return "⚠️ <strong>PiNozCam</strong> est installé mais désactivé : rien ne surveille l'impression.";
+            var t;
+            if (s.pause) t = "⏸️ Impression en pause. <strong>PiNozCam</strong> reprendra la surveillance à la reprise.";
+            else if (s.impression) t = "🟢 <strong>PiNozCam</strong> surveille l'impression en cours (IA sur la caméra).";
+            else t = "<strong>PiNozCam</strong> prêt : il surveillera la prochaine impression (IA sur la caméra).";
+            var details = [];
+            if (pz.action) details.push("en cas de défaut : " + _.escape(pz.action));
+            if (pz.delai_min) details.push("démarre " + pz.delai_min + " min après le début");
+            if (details.length) t += "<br><span class='muted'>" + details.join(" · ") + "</span>";
+            return t;
+        });
+
+        self.texteAlertes = ko.pureComputed(function () {
+            var s = self.surveillance();
+            if (!s) return "…";
+            var nt = s.notify || {};
+            if (!nt.installe) {
+                return "⚪ Pas d'alerte sur le téléphone. Installe <a href='" + URL_NOTIFY +
+                    "' target='_blank' rel='noopener'>BedGuard Notify</a> : un seul bot Telegram pour BedGuard, PiNozCam et les pauses.";
+            }
+            if (!nt.actif) return "⚠️ <strong>BedGuard Notify</strong> est installé mais désactivé.";
+            if (nt.token && nt.chat) {
+                return "✅ <strong>BedGuard Notify</strong> : alertes Telegram actives (photo + raison + boutons) pour BedGuard, PiNozCam et les pauses.";
+            }
+            if (nt.token) {
+                return "⚠️ <strong>BedGuard Notify</strong> : bot enregistré, mais ta conversation n'est pas encore détectée. " +
+                    "Envoie <code>/start</code> au bot puis clique sur « Détecter » dans ses réglages.";
+            }
+            return "⚠️ <strong>BedGuard Notify</strong> installé mais pas configuré : colle le token du bot dans ses réglages.";
+        });
+
+        self.chargerSurveillance = function () {
+            OctoPrint.simpleApiGet(PLUGIN).done(function (r) {
+                self.surveillance(r.surveillance || null);
+            });
+        };
 
         self.imageUrl = function (nom, ts) {
             return BASEURL + "plugin/" + PLUGIN + "/image/" + encodeURIComponent(nom) + "?t=" + (ts || self.horodatage());
@@ -131,6 +217,7 @@ $(function () {
                 self.zone(r.zone || []);
                 self.seuil(r.seuil);
                 self.action(r.action || "pause");
+                self.surveillance(r.surveillance || null);
                 self.redessiner();
             });
         };
@@ -183,6 +270,10 @@ $(function () {
         // ---------- mise en position photo ----------
         var POSITION_PHOTO = ["G90", "G91", "G1 Z5 F600", "G90", "G28 X", "G28 Y", "G1 Y197 F3000", "M400"];
         self.positionPhoto = function () {
+            if (!self.peutBouger()) {
+                new PNotify({ title: "BedGuard", text: "Indisponible pendant une impression.", type: "error" });
+                return;
+            }
             OctoPrint.control.sendGcode(POSITION_PHOTO)
                 .done(function () {
                     new PNotify({ title: "BedGuard", text: "Plateau en route vers la position photo (Y197)…", type: "info", delay: 4000 });
@@ -257,7 +348,14 @@ $(function () {
                 self.resultat(data);
                 self.horodatageTest(ts);
             }
+            self.chargerSurveillance();
         };
+
+        // l'encart suit l'état de l'imprimante et les réglages (ex. Notify configuré)
+        ["PrintStarted", "PrintDone", "PrintFailed", "PrintCancelled", "PrintPaused",
+         "PrintResumed", "SettingsUpdated"].forEach(function (evt) {
+            self["onEvent" + evt] = function () { self.chargerSurveillance(); };
+        });
 
         // ---------- cycle de vie ----------
         self.onStartupComplete = function () {
@@ -284,7 +382,7 @@ $(function () {
 
     OCTOPRINT_VIEWMODELS.push({
         construct: BedGuardMultiViewModel,
-        dependencies: [],
+        dependencies: ["printerStateViewModel"],
         elements: ["#tab_plugin_bedguard_multi"]
     });
 });

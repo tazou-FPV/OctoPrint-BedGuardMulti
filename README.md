@@ -29,7 +29,9 @@ LED glowing when the nozzle is still hot…). BedGuard Multi was built to handle
 ## Features
 
 - Zone editor: click 4 corners on the camera image, then drag any corner to fine-tune.
-- **Position photo** button: moves the head aside and the bed to the photo position.
+- **Position photo** button: moves the head aside and the bed to the photo position (disabled while printing).
+- **Monitoring panel**: last bed check (score, time), whether PiNozCam is watching the print,
+  and whether [BedGuard Notify](https://github.com/tazou-FPV/OctoPrint-BedGuardNotify) Telegram alerts are set up.
 - Unlimited named reference images, with thumbnails and delete buttons.
 - Threshold and action on failure (**pause** or **cancel**).
 - `@BEDGUARD` command for the slicer start G-code — the job is held while the check runs, so **heating only
@@ -115,7 +117,8 @@ la photo de la caméra à une ou plusieurs images de référence du plateau vide
 - **Plusieurs références** (plafonnier allumé / éteint, tête chaude…) : le plateau est validé si l'une correspond.
 - **Score global** insensible aux changements de luminosité, **score local** qui repère les petits objets.
 - **Popup** avec le score, la référence la plus proche et la vue testée (cadre rouge sur l'endroit suspect).
-- Éditeur de zone à la souris, bouton **Position photo**, seuil et action réglables.
+- Éditeur de zone à la souris, bouton **Position photo** (désactivé pendant une impression), seuil et action réglables.
+- Encart **Surveillance** : dernier contrôle du plateau, surveillance PiNozCam pendant l'impression, alertes Telegram (BedGuard Notify).
 - Tout fonctionne en local, sans cloud.
 
 Mise en place : ajoutez `@BEDGUARD` dans le G-code de démarrage du slicer, **avant la chauffe**, après avoir

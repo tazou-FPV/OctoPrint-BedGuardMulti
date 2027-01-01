@@ -14,6 +14,7 @@ Commandes G-code / Terminal :
 """
 
 import glob
+import json
 import os
 import threading
 import time
@@ -256,6 +257,8 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
 
     def _verifier(self, seuil, agir, notifier=True):
         resultat = self._verifier_interne(seuil, agir)
+        if resultat is not None:
+            self._memoriser(resultat, agir)
         if notifier and resultat is not None:
             self._notifier(resultat, agir)
         return resultat
@@ -287,6 +290,83 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
                 self._agir()
             return dict(erreur=str(erreur))
 
+    # -- encart « Surveillance » ----------------------------------------------
+
+    def _fichier_dernier(self):
+        return os.path.join(self.get_plugin_data_folder(), "dernier_controle.json")
+
+    def _memoriser(self, resultat, agir):
+        """Garde le résultat du dernier contrôle (affiché dans l'encart Surveillance)."""
+        try:
+            if resultat.get("erreur"):
+                d = dict(erreur=resultat["erreur"], ok=False)
+            else:
+                meilleur = max(resultat["scores"], key=lambda s: s["score"])
+                d = dict(ok=bool(resultat["ok"]), score=meilleur["score"],
+                         seuil=resultat["seuil"], ref=resultat["meilleur"])
+            d["auto"] = bool(agir)
+            d["action"] = self._settings.get(["action"])
+            d["horodatage"] = int(time.time() * 1000)
+            with open(self._fichier_dernier(), "w", encoding="utf-8") as f:
+                json.dump(d, f, ensure_ascii=False)
+        except Exception:
+            self._logger.exception("BedGuard Multi : mémorisation du dernier contrôle impossible")
+
+    def _dernier_controle(self):
+        try:
+            with open(self._fichier_dernier(), encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return None
+
+    def _plugin(self, cle=None, motif=None):
+        """Cherche un plugin installé (par identifiant exact ou morceau de nom)."""
+        try:
+            for k, info in self._plugin_manager.plugins.items():
+                nom = (getattr(info, "name", "") or "").lower()
+                if (cle and k == cle) or (motif and (motif in k.lower() or motif in nom)):
+                    return k, info
+        except Exception:
+            pass
+        return None, None
+
+    def _surveillance(self):
+        etat = dict(
+            impression=bool(self._printer.is_printing()),
+            pause=bool(self._printer.is_paused()),
+            dernier=self._dernier_controle(),
+        )
+
+        # PiNozCam : surveillance IA pendant l'impression
+        cle, info = self._plugin(motif="nozcam")
+        pz = dict(installe=info is not None)
+        if info is not None:
+            pz["actif"] = bool(getattr(info, "enabled", True))
+            pz["version"] = getattr(info, "version", None)
+            reglages = self._settings.global_get(["plugins", cle]) or {}
+            action = reglages.get("action")
+            if action is not None:
+                pz["action"] = {1: "pause"}.get(action, "réglage n°%s" % action)
+            delai = reglages.get("aiStartDelay")
+            if delai:
+                try:
+                    pz["delai_min"] = int(round(int(delai) / 60.0))
+                except (TypeError, ValueError):
+                    pass
+        etat["pinozcam"] = pz
+
+        # BedGuard Notify : alertes Telegram (jamais le token lui-même)
+        cle, info = self._plugin(cle="bedguard_notify")
+        nt = dict(installe=info is not None)
+        if info is not None:
+            nt["actif"] = bool(getattr(info, "enabled", True))
+            nt["version"] = getattr(info, "version", None)
+            reglages = self._settings.global_get(["plugins", "bedguard_notify"]) or {}
+            nt["token"] = bool(reglages.get("token"))
+            nt["chat"] = bool(reglages.get("chat_id"))
+        etat["notify"] = nt
+        return etat
+
     def _ajouter_reference(self, nom):
         cv2, _ = _cv()
         image = self._photo()
@@ -309,6 +389,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
             seuil=self._settings.get_float(["seuil"]),
             action=self._settings.get(["action"]),
             snapshot_url=self._settings.get(["snapshot_url"]),
+            surveillance=self._surveillance(),
         )
 
     def on_api_command(self, command, data):
@@ -429,7 +510,7 @@ class BedGuardMultiPlugin(octoprint.plugin.StartupPlugin,
 
 
 __plugin_name__ = "BedGuard Multi"
-__plugin_version__ = "3.0.1"
+__plugin_version__ = "3.1.0"
 __plugin_author__ = "Tazou"
 __plugin_url__ = "https://github.com/tazou-FPV/OctoPrint-BedGuardMulti"
 __plugin_license__ = "AGPL-3.0-or-later"
